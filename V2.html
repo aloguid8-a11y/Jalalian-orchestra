@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>Jalalian Orchestra Hub V2</title>
+<style>
+:root{--bg:#090d18;--panel:#111a2b;--panel2:#172238;--line:#263650;--text:#edf3ff;--muted:#91a2bd;--gold:#d8ad62;--blue:#6ca9ff;--green:#57c99a;--red:#ed7777}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 80% 0%,#172744 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{padding:22px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;color:var(--gold);font-size:25px}
+h1{font-size:17px;margin:0 0 5px}
+.sub{font-size:11px;color:var(--muted);letter-spacing:1px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.lang{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 13px;border-radius:10px}
+.layout{display:flex;min-height:calc(100vh - 90px)}
+nav{width:220px;padding:18px 12px;border-left:1px solid var(--line)}
+nav button{display:block;width:100%;text-align:right;background:none;color:var(--muted);border:0;padding:13px;border-radius:10px;margin-bottom:5px}
+nav button.active,nav button:hover{background:#1b2b45;color:var(--gold)}
+main{flex:1;padding:25px;max-width:1300px;margin:auto;width:100%}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px;flex-wrap:wrap}
+h2{font-size:22px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.card{background:linear-gradient(145deg,var(--panel),#101827);border:1px solid var(--line);border-radius:16px;padding:19px}
+.stat-label{color:var(--muted);font-size:12px}
+.stat-value{font-size:30px;font-weight:bold;margin-top:12px;color:var(--gold)}
+.section{display:none}
+.section.active{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.panel h3{margin:0;font-size:16px}
+.primary{background:var(--gold);color:#101522;border:0;border-radius:10px;padding:11px 15px;font-weight:bold}
+.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+.danger{color:#ffaaaa;background:#48252d;border:0;border-radius:8px;padding:7px 10px}
+input,select{background:#0b1424;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;width:100%;margin:5px 0 12px}
+label{font-size:12px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:right;padding:13px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:normal}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.badge{font-size:11px;color:var(--green);background:#17382f;padding:5px 8px;border-radius:20px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.mobile-nav{display:none}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(max-width:750px){
+ header{padding:15px}
+ .layout{display:block}
+ nav{display:none}
+ main{padding:16px 13px 95px}
+ .stats{grid-template-columns:repeat(2,1fr);gap:9px}
+ .card{padding:14px}
+ .stat-value{font-size:25px}
+ .mobile-nav{display:flex;position:fixed;bottom:0;right:0;left:0;background:#0d1626;border-top:1px solid var(--line);z-index:5;overflow:auto}
+ .mobile-nav button{flex:1;min-width:65px;background:none;border:0;color:var(--muted);padding:12px 4px;font-size:10px}
+ .mobile-nav button.active{color:var(--gold)}
+ .formgrid{grid-template-columns:1fr}
+ table{min-width:500px}
+ .tablewrap{overflow:auto}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">
+  <div class="logo">♫</div>
+  <div><h1>JALALIAN ORCHESTRA HUB</h1><div class="sub">ORCHESTRA MANAGEMENT SYSTEM · V2</div></div>
+ </div>
+ <button class="lang" onclick="toggleLang()">EN / FA</button>
+</header>
+<div class="layout">
+<nav id="sideNav"></nav>
+<main>
+ <section id="dashboard" class="section active">
+  <div class="welcome"><div><h2 data-fa="داشبورد ارکستر" data-en="Orchestra Dashboard">داشبورد ارکستر</h2><div class="muted" id="today"></div></div><span class="badge">LOCAL WORKSPACE</span></div>
+  <div class="stats">
+   <div class="card"><div class="stat-label" data-fa="نوازندگان" data-en="Musicians">نوازندگان</div><div class="stat-value" id="sMusicians">0</div></div>
+   <div class="card"><div class="stat-label" data-fa="قطعات موسیقی" data-en="Music Pieces">قطعات موسیقی</div><div class="stat-value" id="sPieces">0</div></div>
+   <div class="card"><div class="stat-label" data-fa="جلسات تمرین" data-en="Rehearsals">جلسات تمرین</div><div class="stat-value" id="sSessions">0</div></div>
+   <div class="card"><div class="stat-label" data-fa="اجراها" data-en="Performances">اجراها</div><div class="stat-value" id="sShows">0</div></div>
+  </div>
+  <div class="panel"><div class="panel-head"><h3 data-fa="وضعیت فضای کاری" data-en="Workspace Status">وضعیت فضای کاری</h3></div><p class="muted" data-fa="به مرکز مدیریت ارکستر جلالیان خوش آمدید. از منوی برنامه برای مدیریت اطلاعات استفاده کنید." data-en="Welcome to Jalalian Orchestra management. Use the navigation to manage your orchestra.">به مرکز مدیریت ارکستر جلالیان خوش آمدید. از منوی برنامه برای مدیریت اطلاعات استفاده کنید.</p></div>
+  <div class="panel"><h3 data-fa="آخرین جلسات" data-en="Recent Rehearsals">آخرین جلسات</h3><div id="recent" class="empty">هنوز جلسه‌ای ثبت نشده است.</div></div>
+ </section>
+
+ <section id="musicians" class="section">
+  <div class="panel-head"><div><h2 data-fa="نوازندگان" data-en="Musicians">نوازندگان</h2><div class="muted">ORCHESTRA MEMBERS</div></div><button class="primary" onclick="addMusician()">＋ افزودن نوازنده</button></div>
+  <div class="panel"><input id="mSearch" placeholder="جستجوی نام یا ساز..." oninput="render()"><div class="tablewrap"><table><thead><tr><th>نام</th><th>ساز</th><th>بخش / جایگاه</th><th>عملیات</th></tr></thead><tbody id="musicianRows"></tbody></table></div></div>
+ </section>
+
+ <section id="repertoire" class="section">
+  <div class="panel-head"><div><h2 data-fa="کتابخانه قطعات" data-en="Music Library">کتابخانه قطعات</h2><div class="muted">REPERTOIRE MANAGEMENT</div></div><button class="primary" onclick="addPiece()">＋ افزودن قطعه</button></div>
+  <div class="panel"><div class="tablewrap"><table><thead><tr><th>نام قطعه</th><th>آهنگساز</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="pieceRows"></tbody></table></div></div>
+ </section>
+
+ <section id="calendar" class="section">
+  <div class="panel-head"><div><h2 data-fa="تقویم و جلسات" data-en="Calendar & Rehearsals">تقویم و جلسات</h2><div class="muted">JALALI CALENDAR</div></div><button class="primary" onclick="addSession()">＋ ثبت جلسه</button></div>
+  <div class="panel"><div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>عنوان</th><th>مکان</th><th>حضور و غیاب</th><th>عملیات</th></tr></thead><tbody id="sessionRows"></tbody></table></div></div>
+ </section>
+
+ <section id="attendance" class="section">
+  <div class="panel-head"><div><h2 data-fa="حضور و غیاب" data-en="Attendance">حضور و غیاب</h2><div class="muted">SESSION ATTENDANCE</div></div></div>
+  <div class="panel"><p class="muted">ابتدا از بخش تقویم یک جلسه انتخاب کنید و سپس حضور نوازندگان را ثبت کنید.</p><select id="attendanceSession" onchange="showAttendance()"></select><div id="attendanceList"></div></div>
+ </section>
+
+ <section id="performances" class="section">
+  <div class="panel-head"><div><h2 data-fa="اجراها و کنسرت‌ها" data-en="Performances">اجراها و کنسرت‌ها</h2><div class="muted">PERFORMANCE ARCHIVE</div></div><button class="primary" onclick="addShow()">＋ افزودن اجرا</button></div>
+  <div class="panel"><div class="tablewrap"><table><thead><tr><th>عنوان اجرا</th><th>تاریخ</th><th>مکان</th><th>عملیات</th></tr></thead><tbody id="showRows"></tbody></table></div></div>
+ </section>
+
+ <section id="settings" class="section">
+  <h2 data-fa="تنظیمات و پشتیبان‌گیری" data-en="Settings & Backup">تنظیمات و پشتیبان‌گیری</h2>
+  <div class="panel"><h3>Data Backup</h3><p class="muted">از اطلاعات برنامه یک فایل پشتیبان دریافت کنید. این فایل را در محل امن نگه دارید.</p><button class="primary" onclick="backup()">دریافت نسخه پشتیبان</button><hr style="border-color:var(--line);margin:22px 0"><h3>Restore Data</h3><p class="muted">بازیابی اطلاعات از فایل پشتیبان قبلی.</p><input type="file" id="restoreFile" accept=".json"><button class="secondary" onclick="restore()">بازیابی اطلاعات</button></div>
+  <div class="panel"><h3>Storage Information</h3><p class="muted">این نسخه فعلاً اطلاعات را در همین مرورگر ذخیره می‌کند. هنوز به فضای ابری متصل نیست.</p><span class="badge">LOCAL STORAGE</span></div>
+ </section>
+ <footer>JALALIAN ORCHESTRA HUB · VERSION 2 PREVIEW</footer>
+</main>
+</div>
+<div class="mobile-nav" id="mobileNav"></div>
+<script>
+const keys={musicians:'joh2_musicians',pieces:'joh2_pieces',sessions:'joh2_sessions',shows:'joh2_shows'};
+let data={};let lang='fa';let current='dashboard';
+function load(){Object.keys(keys).forEach(k=>{try{data[k]=JSON.parse(localStorage.getItem(keys[k])||'[]')}catch(e){data[k]=[]}})}
+function save(){Object.keys(keys).forEach(k=>localStorage.setItem(keys[k],JSON.stringify(data[k])));render()}
+const menus=[['dashboard','⌂','داشبورد','Dashboard'],['musicians','♙','نوازندگان','Musicians'],['calendar','◷','تقویم','Calendar'],['attendance','✓','حضور و غیاب','Attendance'],['repertoire','♫','رپرتوار','Repertoire'],['performances','♬','اجراها','Performances'],['settings','⚙','تنظیمات','Settings']];
+function nav(){let html=menus.map(([id,ico,fa,en])=>`<button class="${current===id?'active':''}" onclick="go('${id}')">${ico}　${lang==='fa'?fa:en}</button>`).join('');document.getElementById('sideNav').innerHTML=html;document.getElementById('mobileNav').innerHTML=html}
+function go(id){current=id;document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');nav();if(id==='attendance')fillAttendance()}
+function toggleLang(){lang=lang==='fa'?'en':'fa';document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';document.querySelectorAll('[data-fa]').forEach(x=>x.textContent=x.dataset[lang]);nav()}
+function today(){return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'full'}).format(new Date())}
+function rowEmpty(id,msg){document.getElementById(id).innerHTML=`<tr><td colspan="5" class="empty">${msg}</td></tr>`}
+function addMusician(){let name=prompt('نام نوازنده:');if(!name)return;let instrument=prompt('ساز:')||'—';let section=prompt('بخش یا جایگاه:')||'—';data.musicians.push({id:Date.now(),name,instrument,section});save()}
+function addPiece(){let title=prompt('نام قطعه:');if(!title)return;let composer=prompt('آهنگساز:')||'—';let status=prompt('وضعیت (در حال تمرین / آماده اجرا):')||'در حال تمرین';data.pieces.push({id:Date.now(),title,composer,status});save()}
+function addSession(){let title=prompt('عنوان جلسه:');if(!title)return;let date=prompt('تاریخ شمسی (مثلاً ۱۴۰۵/۱۰/۰۵):')||'—';let place=prompt('مکان:')||'—';data.sessions.push({id:Date.now(),title,date,place,attendance:{}});save()}
+function addShow(){let title=prompt('عنوان اجرا:');if(!title)return;let date=prompt('تاریخ شمسی:')||'—';let place=prompt('مکان اجرا:')||'—';data.shows.push({id:Date.now(),title,date,place});save()}
+function removeItem(type,id){if(!confirm('این مورد حذف شود؟'))return;data[type]=data[type].filter(x=>x.id!==id);save()}
+function render(){
+ document.getElementById('sMusicians').textContent=data.musicians.length;document.getElementById('sPieces').textContent=data.pieces.length;document.getElementById('sSessions').textContent=data.sessions.length;document.getElementById('sShows').textContent=data.shows.length;
+ let q=(document.getElementById('mSearch')?.value||'').toLowerCase();
+ document.getElementById('musicianRows').innerHTML=data.musicians.filter(x=>(x.name+x.instrument).toLowerCase().includes(q)).map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.instrument)}</td><td>${esc(x.section)}</td><td><button class="danger" onclick="removeItem('musicians',${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">هنوز نوازنده‌ای ثبت نشده است.</td></tr>';
+ document.getElementById('pieceRows').innerHTML=data.pieces.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.composer)}</td><td>${esc(x.status)}</td><td><button class="danger" onclick="removeItem('pieces',${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">کتابخانه خالی است.</td></tr>';
+ document.getElementById('sessionRows').innerHTML=data.sessions.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.title)}</td><td>${esc(x.place)}</td><td>${Object.keys(x.attendance||{}).length} ثبت</td><td><button class="secondary" onclick="go('attendance');document.getElementById('attendanceSession').value='${x.id}';showAttendance()">ثبت حضور</button> <button class="danger" onclick="removeItem('sessions',${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">جلسه‌ای ثبت نشده است.</td></tr>';
+ document.getElementById('showRows').innerHTML=data.shows.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.date)}</td><td>${esc(x.place)}</td><td><button class="danger" onclick="removeItem('shows',${x.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">اجرایی ثبت نشده است.</td></tr>';
+ document.getElementById('recent').innerHTML=data.sessions.slice(-3).reverse().map(x=>`<p>◷ ${esc(x.date)} — ${esc(x.title)}</p>`).join('')||'هنوز جلسه‌ای ثبت نشده است.';
+ fillAttendance();
+}
+function fillAttendance(){let s=document.getElementById('attendanceSession');if(!s)return;let old=s.value;s.innerHTML='<option value="">انتخاب جلسه</option>'+data.sessions.map(x=>`<option value="${x.id}">${esc(x.date)} — ${esc(x.title)}</option>`).join('');if(data.sessions.some(x=>String(x.id)===old))s.value=old;showAttendance()}
+function showAttendance(){let id=Number(document.getElementById('attendanceSession')?.value);let box=document.getElementById('attendanceList');if(!id){box.innerHTML='<p class="empty">یک جلسه انتخاب کنید.</p>';return}let s=data.sessions.find(x=>x.id===id);if(!s)return;box.innerHTML=data.musicians.map(m=>`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 0;gap:10px"><span>${esc(m.name)} · ${esc(m.instrument)}</span><select style="max-width:150px;margin:0" onchange="mark(${id},${m.id},this.value)"><option value="">ثبت نشده</option><option value="present" ${s.attendance[m.id]==='present'?'selected':''}>حاضر</option><option value="absent" ${s.attendance[m.id]==='absent'?'selected':''}>غایب</option><option value="late" ${s.attendance[m.id]==='late'?'selected':''}>با تأخیر</option></select></div>`).join('')||'<p class="empty">ابتدا نوازنده اضافه کنید.</p>'}
+function mark(sid,mid,value){let s=data.sessions.find(x=>x.id===sid);if(!s)return;if(value)s.attendance[mid]=value;else delete s.attendance[mid];save()}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function backup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='jalalian-hub-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(){let f=document.getElementById('restoreFile').files[0];if(!f)return alert('ابتدا فایل پشتیبان را انتخاب کنید.');let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);Object.keys(keys).forEach(k=>{if(!Array.isArray(x[k]))throw Error();data[k]=x[k]});save();alert('اطلاعات بازیابی شد.')}catch(e){alert('فایل پشتیبان معتبر نیست.')}};r.readAsText(f)}
+load();nav();render();document.getElementById('today').textContent=today();
+</script>
+</body>
+</html>
