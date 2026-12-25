@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jalalian Hub">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Jalalian Orchestra Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1018;--panel:#171d2a;--panel2:#20283a;--line:#30394e;--text:#f0f3fb;--muted:#a2aec3;--accent:#b9a0ff;--green:#86dbb7;--danger:#ff9eaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 17px;background:linear-gradient(145deg,#191d2c,#111622);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.brand{display:flex;align-items:center;gap:11px}.logo{height:42px;width:42px;border-radius:14px;background:linear-gradient(135deg,#b99cff,#657ed4);display:grid;place-items:center;font-size:23px;color:#151323}.brand b{font-size:13px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px}
+.headline{margin-top:17px}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--accent);font-weight:800}.headline h1{font-size:26px;margin:3px 0}.headline p{color:var(--muted);font-size:13px;margin:0}
+main{padding:18px 15px;max-width:680px;margin:auto}.page{display:none}.page.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:28px;margin-top:6px}.stat small{color:var(--green);font-size:11px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 11px}.section-title h2{font-size:17px;margin:0}.btn{border:0;border-radius:11px;padding:11px 13px;background:var(--accent);color:#171324;font-weight:750}.btn.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.btn.delete{background:#462832;color:#ffd2d7;padding:8px 10px;font-size:12px}.btn:active{transform:scale(.98)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:13px;margin:8px 0}.item b{display:block;font-size:14px}.item small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.empty{color:var(--muted);text-align:center;padding:24px 12px;font-size:13px}
+input,textarea,select{width:100%;border:1px solid var(--line);background:#101622;color:var(--text);border-radius:11px;padding:12px;font:inherit;margin-top:6px}label{display:block;color:var(--muted);font-size:12px;margin:12px 0}.search{margin:0 0 12px}
+.bottom{position:fixed;bottom:0;left:0;right:0;z-index:4;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px calc(8px + env(safe-area-inset-bottom));background:#111622f5;border-top:1px solid var(--line);backdrop-filter:blur(16px)}
+.bottom button{border:0;background:transparent;color:var(--muted);font-size:10px;padding:5px 1px;display:grid;justify-items:center;gap:3px}.bottom button i{font-style:normal;font-size:19px}.bottom button.active{color:var(--accent)}
+.modal{position:fixed;inset:0;background:#000a;z-index:8;display:none;align-items:flex-end;justify-content:center}.modal.open{display:flex}.sheet{width:100%;max-width:680px;max-height:88dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:20px 17px calc(20px + env(safe-area-inset-bottom))}.sheet h2{margin:0 0 8px;font-size:19px}.actions{display:flex;gap:9px;margin-top:17px}.actions button{flex:1}
+.toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#234235;color:#d4ffeb;border-radius:20px;padding:10px 15px;display:none;z-index:12;white-space:nowrap;font-size:13px}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}.tag{font-size:10px;color:var(--accent);background:#302a49;padding:4px 8px;border-radius:30px}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">♫</div><div><b>JALALIAN ORCHESTRA HUB</b><small>Mobile workspace</small></div></div>
+ <div class="headline"><div class="eyebrow">ORCHESTRA MANAGEMENT</div><h1 id="pageTitle">Dashboard</h1><p id="pageDesc">Your orchestra, in one place.</p></div>
+</header>
+<main>
+<section class="page active" id="dashboard">
+ <div class="stats">
+  <div class="stat"><span>Music pieces</span><strong id="piecesCount">0</strong><small>Library</small></div>
+  <div class="stat"><span>Musicians</span><strong id="musiciansCount">0</strong><small>Members</small></div>
+  <div class="stat"><span>Rehearsals</span><strong id="rehearsalsCount">0</strong><small>Sessions</small></div>
+  <div class="stat"><span>Performances</span><strong id="performancesCount">0</strong><small>Events</small></div>
+ </div>
+ <div class="section-title"><h2>Recent repertoire</h2><button class="btn secondary" data-go="library">View all</button></div><div id="dashPieces" class="card"></div>
+ <div class="section-title"><h2>Next rehearsals</h2><button class="btn secondary" data-go="rehearsals">View all</button></div><div id="dashRehearsals" class="card"></div>
+</section>
+<section class="page" id="library"><div class="section-title"><h2>Music Library</h2><button class="btn" data-add="piece">＋ Add</button></div><input class="search" id="searchPieces" placeholder="Search title or composer"><div id="pieceList"></div></section>
+<section class="page" id="musicians"><div class="section-title"><h2>Musicians</h2><button class="btn" data-add="musician">＋ Add</button></div><input class="search" id="searchMusicians" placeholder="Search name or instrument"><div id="musicianList"></div></section>
+<section class="page" id="rehearsals"><div class="section-title"><h2>Rehearsals</h2><button class="btn" data-add="rehearsal">＋ Add</button></div><div id="rehearsalList"></div></section>
+<section class="page" id="performances"><div class="section-title"><h2>Performances</h2><button class="btn" data-add="performance">＋ Add</button></div><div id="performanceList"></div></section>
+<section class="page" id="personal"><div class="section-title"><h2>Personal notes</h2><button class="btn" data-add="note">＋ Add</button></div><div id="noteList"></div><p class="notice">Notes in this prototype are stored only in this browser on this device.</p></section>
+</main>
+<nav class="bottom" id="nav">
+ <button class="active" data-page="dashboard"><i>⌂</i>Home</button>
+ <button data-page="library"><i>♫</i>Music</button>
+ <button data-page="musicians"><i>♙</i>People</button>
+ <button data-page="rehearsals"><i>◷</i>Practice</button>
+ <button data-page="performances"><i>♬</i>Shows</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet"><h2 id="modalTitle">Add entry</h2><form id="entryForm"><div id="fields"></div><div class="actions"><button type="button" class="btn secondary" id="cancel">Cancel</button><button type="submit" class="btn">Save entry</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const db={piece:'jh3_pieces',musician:'jh3_musicians',rehearsal:'jh3_rehearsals',performance:'jh3_performances',note:'jh3_notes'};
+const titles={dashboard:['Dashboard','Your orchestra, in one place.'],library:['Music Library','Repertoire and works'],musicians:['Musicians','Orchestra members'],rehearsals:['Rehearsals','Practice schedule'],performances:['Performances','Concert and event archive'],personal:['Personal Space','Your private notes']};
+let activeType='';
+const read=t=>{try{return JSON.parse(localStorage.getItem(db[t])||'[]')}catch{return[]}};
+const write=(t,v)=>localStorage.setItem(db[t],JSON.stringify(v));
+const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){const el=$('toast');el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',1800)}
+function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));$('pageTitle').textContent=titles[id][0];$('pageDesc').textContent=titles[id][1];render();window.scrollTo(0,0)}
+function item(x,primary,secondary,type){return `<article class="item"><div><b>${safe(primary||'Untitled')}</b><small>${safe(secondary||'')}</small></div><button class="btn delete" data-delete="${type}" data-id="${x.id}">Delete</button></article>`}
+function empty(text){return `<div class="empty">${text}</div>`}
+function render(){
+ const p=read('piece'),m=read('musician'),r=read('rehearsal'),f=read('performance'),n=read('note');
+ $('piecesCount').textContent=p.length;$('musiciansCount').textContent=m.length;$('rehearsalsCount').textContent=r.length;$('performancesCount').textContent=f.length;
+ $('dashPieces').innerHTML=p.length?p.slice(-3).reverse().map(x=>item(x,x.title,x.composer,'piece')).join(''):empty('No music added yet.');
+ $('dashRehearsals').innerHTML=r.length?r.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,3).map(x=>item(x,x.date||'Date not set',`${x.time||''} ${x.place||''}`,'rehearsal')).join(''):empty('No rehearsals scheduled.');
+ const pq=($('searchPieces').value||'').toLowerCase(),mq=($('searchMusicians').value||'').toLowerCase();
+ $('pieceList').innerHTML=p.filter(x=>(x.title+' '+x.composer).toLowerCase().includes(pq)).map(x=>item(x,x.title,x.composer+' '+(x.notes||''),'piece')).join('')||empty('No matching pieces.');
+ $('musicianList').innerHTML=m.filter(x=>(x.name+' '+x.instrument+' '+x.role).toLowerCase().includes(mq)).map(x=>item(x,x.name,`${x.instrument||''} · ${x.role||''}`,'musician')).join('')||empty('No matching musicians.');
+ $('rehearsalList').innerHTML=r.map(x=>item(x,`${x.date||''} ${x.time||''}`,`${x.place||''} ${x.notes||''}`,'rehearsal')).join('')||empty('No rehearsals yet.');
+ $('performanceList').innerHTML=f.map(x=>item(x,x.title,`${x.date||''} · ${x.place||''}`,'performance')).join('')||empty('No performances yet.');
+ $('noteList').innerHTML=n.map(x=>item(x,x.title,x.notes,'note')).join('')||empty('No personal notes yet.');
+}
+const configs={
+piece:{title:'Add music piece',fields:[['title','Title','text',true],['composer','Composer','text'],['notes','Notes','textarea']]},
+musician:{title:'Add musician',fields:[['name','Full name','text',true],['instrument','Instrument','text'],['role','Section / role','text']]},
+rehearsal:{title:'Add rehearsal',fields:[['date','Date','date'],['time','Time','time'],['place','Location','text'],['notes','Notes','textarea']]},
+performance:{title:'Add performance',fields:[['title','Event name','text',true],['date','Date','date'],['place','Venue','text'],['notes','Notes','textarea']]},
+note:{title:'Add personal note',fields:[['title','Title','text',true],['notes','Note','textarea',true]]}
+};
+function open(type){activeType=type;const c=configs[type];$('modalTitle').textContent=c.title;$('fields').innerHTML=c.fields.map(([name,label,input,required])=>`<label>${label}${input==='textarea'?`<textarea name="${name}" rows="3" ${required?'required':''}></textarea>`:`<input name="${name}" type="${input}" ${required?'required':''}>`}</label>`).join('');$('modal').classList.add('open')}
+function close(){$('modal').classList.remove('open')}
+document.addEventListener('click',e=>{
+ const nav=e.target.closest('[data-page]');if(nav){page(nav.dataset.page);return}
+ const go=e.target.closest('[data-go]');if(go){page(go.dataset.go);return}
+ const add=e.target.closest('[data-add]');if(add){open(add.dataset.add);return}
+ const del=e.target.closest('[data-delete]');if(del){if(confirm('Delete this entry?')){const t=del.dataset.delete;write(t,read(t).filter(x=>String(x.id)!==del.dataset.id));render();toast('Entry deleted')}return}
+});
+$('cancel').addEventListener('click',close);
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))close()});
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target).entries());write(activeType,[...read(activeType),{...data,id:Date.now()}]);e.target.reset();close();render();toast('Saved on this device')});
+$('searchPieces').addEventListener('input',render);$('searchMusicians').addEventListener('input',render);
+render();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+})();
+</script>
+</body></html>
