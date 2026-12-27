@@ -1,0 +1,250 @@
+
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1020">
+<title>Jalalian Orchestra</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080d19;--panel:#111a2b;--line:#263650;--text:#eef4ff;--muted:#9aabc4;--accent:#9b8cff;--cyan:#69d5df;--gold:#e8c77a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#26305a 0,transparent 38%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+header,main{max-width:1120px;margin:auto;padding-left:18px;padding-right:18px}
+header{padding-top:25px;padding-bottom:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border:1px solid #53618c;border-radius:15px;display:grid;place-items:center;background:#202846;font-size:23px}
+.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px}
+h1{font-size:26px;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:12px}
+button{cursor:pointer;font:inherit}
+.lang,nav button{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:9px 13px;border-radius:12px}
+.hero{margin-top:24px;padding:24px;border:1px solid #354467;border-radius:22px;background:linear-gradient(120deg,#1c2943,#111a2b)}
+.hero h2{margin:0 0 7px;font-size:30px}
+.hero p{margin:0;color:var(--muted)}
+main{padding-bottom:50px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px}
+.stat{padding:14px}
+.stat b{display:block;font-size:25px;color:var(--gold)}
+.stat span{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:8px;overflow:auto;padding:5px 0 14px}
+nav button{white-space:nowrap;color:var(--muted);font-size:13px}
+nav button.active{background:#292b50;border-color:#7771c9;color:white}
+.panel{padding:18px;margin-bottom:14px}
+.section-head{margin-bottom:13px}
+.section-head h3{margin:0;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{padding:13px;border:1px solid #293953;background:#121e31;border-radius:13px}
+.item h4{margin:0 0 4px;font-size:15px}
+.item p{margin:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.tag{display:inline-block;margin-top:8px;padding:3px 8px;border-radius:20px;background:#282c4b;color:#c9c4ff;font-size:11px}
+.empty,.loading{padding:22px;text-align:center;color:var(--muted);border:1px dashed #34445f;border-radius:13px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:480px}
+th,td{text-align:right;padding:10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:normal}
+a{color:var(--cyan);text-decoration:none}
+.status{font-size:11px;padding:3px 8px;border-radius:20px;background:#193b35;color:#8ce1c4}
+.status.unpaid{background:#473326;color:#f0c58b}
+.error{color:#ffb1b1;background:#3a2028;border:1px solid #75404a;border-radius:12px;padding:12px;font-size:12px}
+footer{text-align:center;color:#71819b;font-size:11px;padding:22px}
+@media(max-width:560px){.hero{padding:19px}.stats{gap:8px}.stat{padding:10px}.stat b{font-size:21px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+<div class="top">
+<div class="brand">
+<div class="logo">♫</div>
+<div>
+<div class="eyebrow">JALALIAN ORCHESTRA</div>
+<h1 id="brandTitle">ارکستر جلالیان</h1>
+<p id="brandSub">پایگاه اطلاع‌رسانی نوازندگان</p>
+</div>
+</div>
+<button class="lang" id="langBtn">English</button>
+</div>
+<section class="hero">
+<h2 id="heroTitle">موسیقی، هماهنگی، همراهی</h2>
+<p id="heroText">مرجع مشترک برنامه تمرین‌ها، اجراها، اعضا و منابع موسیقایی ارکستر.</p>
+</section>
+</header>
+<main>
+<div class="stats">
+<div class="stat"><b id="musicianCount">—</b><span id="statMusicians">نوازنده فعال</span></div>
+<div class="stat"><b id="pieceCount">—</b><span id="statPieces">قطعه در کتابخانه</span></div>
+<div class="stat"><b id="eventCount">—</b><span id="statEvents">تمرین و اجرا</span></div>
+</div>
+<nav id="nav">
+<button class="active" data-page="overview">نمای کلی</button>
+<button data-page="musicians">نوازندگان</button>
+<button data-page="pieces">رپرتوار</button>
+<button data-page="rehearsals">تمرین‌ها</button>
+<button data-page="performances">اجراها</button>
+<button data-page="attendance">حضور و غیاب</button>
+<button data-page="fines">جریمه‌ها</button>
+<button data-page="files">نت‌ها</button>
+</nav>
+<div id="content"><div class="loading">در حال دریافت اطلاعات…</div></div>
+</main>
+<footer id="footer">Jalalian Orchestra · Public information portal</footer>
+<script>
+const SUPABASE_URL="https://wmmxgdfigfkprigihray.supabase.co";
+const SUPABASE_KEY="sb_publishable_PJiDyVhLCjpxg4sF0x7dDg_O7A7IAiF";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let lang="fa",page="overview";
+let data={musicians:[],pieces:[],rehearsals:[],performances:[],attendance:[],fines:[],files:[]};
+
+const words={
+fa:{
+brand:"ارکستر جلالیان",sub:"پایگاه اطلاع‌رسانی نوازندگان",
+hero:"موسیقی، هماهنگی، همراهی",
+heroText:"مرجع مشترک برنامه تمرین‌ها، اجراها، اعضا و منابع موسیقایی ارکستر.",
+stats:["نوازنده فعال","قطعه در کتابخانه","تمرین و اجرا"],
+pages:["نمای کلی","نوازندگان","رپرتوار","تمرین‌ها","اجراها","حضور و غیاب","جریمه‌ها","نت‌ها"],
+loading:"در حال دریافت اطلاعات…",empty:"هنوز اطلاعاتی برای نمایش ثبت نشده است.",
+composer:"آهنگساز",date:"تاریخ",time:"ساعت",place:"مکان",
+amount:"مبلغ",reason:"علت",paid:"پرداخت‌شده",unpaid:"پرداخت‌نشده",
+status:"وضعیت",musician:"نوازنده",rehearsal:"تمرین",
+present:"حاضر",absent:"غایب",late:"با تأخیر",excused:"موجه",
+download:"مشاهده / دریافت",noFiles:"فایلی در مخزن نت‌ها پیدا نشد.",
+error:"دریافت اطلاعات از پایگاه داده با خطا روبه‌رو شد.",
+footer:"ارکستر جلالیان · پایگاه اطلاعات عمومی"
+},
+en:{
+brand:"Jalalian Orchestra",sub:"Musicians information portal",
+hero:"Music, harmony, togetherness",
+heroText:"A shared hub for rehearsals, performances, musicians and musical resources.",
+stats:["Active musicians","Library pieces","Rehearsals & performances"],
+pages:["Overview","Musicians","Repertoire","Rehearsals","Performances","Attendance","Fines","Sheet music"],
+loading:"Loading information…",empty:"There is no information to display yet.",
+composer:"Composer",date:"Date",time:"Time",place:"Location",
+amount:"Amount",reason:"Reason",paid:"Paid",unpaid:"Unpaid",
+status:"Status",musician:"Musician",rehearsal:"Rehearsal",
+present:"Present",absent:"Absent",late:"Late",excused:"Excused",
+download:"View / download",noFiles:"No files found in the sheet music library.",
+error:"Could not load information from the database.",
+footer:"Jalalian Orchestra · Public information portal"
+}
+};
+
+const w=()=>words[lang];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function date(v){
+if(!v)return "—";
+let d=new Date(v+"T12:00:00");
+if(isNaN(d))return esc(v);
+return new Intl.DateTimeFormat(lang==="fa"?"fa-IR-u-ca-persian":"en-GB",{year:"numeric",month:"short",day:"numeric"}).format(d);
+}
+function money(v){return new Intl.NumberFormat(lang==="fa"?"fa-IR":"en-US").format(Number(v)||0)}
+function empty(){return `<div class="empty">${w().empty}</div>`}
+function card(title,meta="",tag=""){
+return `<article class="item"><h4>${esc(title||"—")}</h4><p>${meta}</p>${tag?`<span class="tag">${esc(tag)}</span>`:""}</article>`;
+}
+function section(title,body){
+return `<section class="panel"><div class="section-head"><h3>${title}</h3></div>${body||empty()}</section>`;
+}
+function listCards(arr,fn){return arr.length?`<div class="grid">${arr.map(fn).join("")}</div>`:empty()}
+
+function render(){
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="fa"?"rtl":"ltr";
+document.getElementById("brandTitle").textContent=w().brand;
+document.getElementById("brandSub").textContent=w().sub;
+document.getElementById("heroTitle").textContent=w().hero;
+document.getElementById("heroText").textContent=w().heroText;
+document.getElementById("langBtn").textContent=lang==="fa"?"English":"فارسی";
+document.getElementById("statMusicians").textContent=w().stats[0];
+document.getElementById("statPieces").textContent=w().stats[1];
+document.getElementById("statEvents").textContent=w().stats[2];
+document.getElementById("musicianCount").textContent=data.musicians.filter(x=>x.active!==false).length;
+document.getElementById("pieceCount").textContent=data.pieces.length;
+document.getElementById("eventCount").textContent=data.rehearsals.length+data.performances.length;
+document.getElementById("footer").textContent=w().footer;
+
+document.querySelectorAll("#nav button").forEach((b,i)=>{
+b.textContent=w().pages[i];
+b.classList.toggle("active",b.dataset.page===page);
+});
+
+const c=document.getElementById("content"),d=w();
+
+if(page==="overview"){
+let next=[
+...data.rehearsals.map(x=>({...x,_type:d.pages[3],_date:x.session_date})),
+...data.performances.map(x=>({...x,_type:d.pages[4],_date:x.performance_date}))
+].sort((a,b)=>String(a._date||"").localeCompare(String(b._date||""))).slice(0,4);
+c.innerHTML=
+section(d.pages[3]+" / "+d.pages[4],listCards(next,x=>card(x.title,`${date(x._date)} · ${esc(x.location||"—")}`,x._type)))+
+section(d.pages[2],listCards(data.pieces.slice(0,4),x=>card(x.title,esc(x.composer||"—"),x.status||"")))+
+section(d.pages[1],listCards(data.musicians.filter(x=>x.active!==false).slice(0,6),x=>card(x.name,esc(x.instrument||"—"),x.section||"")));
+}
+else if(page==="musicians")
+c.innerHTML=section(d.pages[1],listCards(data.musicians.filter(x=>x.active!==false),x=>card(x.name,esc(x.instrument||"—"),x.section||"")));
+else if(page==="pieces")
+c.innerHTML=section(d.pages[2],listCards(data.pieces,x=>card(x.title,`${d.composer}: ${esc(x.composer||"—")}<br>${esc(x.notes||"")}`,x.status||"")));
+else if(page==="rehearsals")
+c.innerHTML=section(d.pages[3],listCards(data.rehearsals,x=>card(x.title,`${date(x.session_date)} · ${esc(x.start_time||"—")}<br>${esc(x.location||"—")}<br>${esc(x.notes||"")}`)));
+else if(page==="performances")
+c.innerHTML=section(d.pages[4],listCards(data.performances,x=>card(x.title,`${date(x.performance_date)} · ${esc(x.location||"—")}<br>${esc(x.notes||"")}`)));
+else if(page==="attendance"){
+let rows=data.attendance.map(x=>{
+let m=data.musicians.find(y=>y.id===x.musician_id);
+let r=data.rehearsals.find(y=>y.id===x.rehearsal_id);
+return `<tr><td>${esc(m?.name||"—")}</td><td>${esc(r?.title||"—")}</td><td>${date(r?.session_date)}</td><td>${esc(d[x.status]||x.status||"—")}</td></tr>`;
+}).join("");
+c.innerHTML=section(d.pages[5],rows?`<div class="table-wrap"><table><thead><tr><th>${d.musician}</th><th>${d.rehearsal}</th><th>${d.date}</th><th>${d.status}</th></tr></thead><tbody>${rows}</tbody></table></div>`:empty());
+}
+else if(page==="fines"){
+let rows=data.fines.map(x=>{
+let m=data.musicians.find(y=>y.id===x.musician_id);
+return `<tr><td>${esc(m?.name||"—")}</td><td>${money(x.amount)}</td><td>${esc(x.reason||"—")}</td><td>${date(x.fine_date)}</td><td><span class="status ${x.is_paid?"":"unpaid"}">${x.is_paid?d.paid:d.unpaid}</span></td></tr>`;
+}).join("");
+c.innerHTML=section(d.pages[6],rows?`<div class="table-wrap"><table><thead><tr><th>${d.musician}</th><th>${d.amount}</th><th>${d.reason}</th><th>${d.date}</th><th>${d.status}</th></tr></thead><tbody>${rows}</tbody></table></div>`:empty());
+}
+else if(page==="files"){
+c.innerHTML=section(d.pages[7],data.files.length?
+`<div class="grid">${data.files.map(f=>`<article class="item"><h4>${esc(f.name)}</h4><p>${esc(f.updated_at?date(f.updated_at.slice(0,10)):"")}</p><span class="tag"><a href="${esc(f.url)}" target="_blank" rel="noopener">${d.download}</a></span></article>`).join("")}</div>`:
+`<div class="empty">${d.noFiles}</div>`);
+}
+}
+
+async function loadTable(name){
+const {data:rows,error}=await db.from(name).select("*");
+if(error)throw error;
+return rows||[];
+}
+
+async function load(){
+try{
+const names=["musicians","pieces","rehearsals","performances","attendance","fines"];
+const values=await Promise.all(names.map(loadTable));
+names.forEach((n,i)=>data[n]=values[i]);
+
+const {data:files,error}=await db.storage.from("sheet-music").list("",{limit:100,sortBy:{column:"name",order:"asc"}});
+if(!error&&files){
+data.files=files.filter(f=>f.name&&!f.name.startsWith(".")).map(f=>({
+...f,url:db.storage.from("sheet-music").getPublicUrl(f.name).data.publicUrl
+}));
+}
+render();
+}catch(e){
+document.getElementById("content").innerHTML=`<div class="error">${w().error}<br><small>${esc(e.message||"")}</small></div>`;
+}
+}
+
+document.getElementById("langBtn").addEventListener("click",()=>{
+lang=lang==="fa"?"en":"fa";render();
+});
+document.getElementById("nav").addEventListener("click",e=>{
+let b=e.target.closest("button[data-page]");
+if(!b)return;
+page=b.dataset.page;render();
+});
+load();
+</script>
+</body>
+</html>
