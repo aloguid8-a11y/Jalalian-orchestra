@@ -1,0 +1,459 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>Jalalian Orchestra | Admin</title>
+<style>
+:root{
+--bg:#090d18;--panel:#111a2b;--panel2:#172238;
+--line:#263650;--text:#edf3ff;--muted:#91a2bc;
+--blue:#6c9cff;--red:#ff667c;--green:#4bd5a0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial}
+header{padding:22px;border-bottom:1px solid var(--line);background:#0d1422}
+h1{font-size:20px;margin:0 0 7px}
+main{max-width:1150px;margin:auto;padding:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:15px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 15px;border-radius:9px;cursor:pointer;font:inherit;font-size:13px}
+button.primary{background:#315caa;border-color:#477bd0}
+button.danger{color:#ff8795}
+button:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid var(--line);background:#0b1321;color:var(--text);font:inherit;margin-top:6px}
+textarea{min-height:65px}
+label{display:block;color:var(--muted);font-size:13px;margin:9px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.tablewrap{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;min-width:620px}
+td,th{text-align:right;padding:11px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+th{color:var(--muted)}
+.muted{color:var(--muted)}
+#message{padding:12px;border-radius:9px;margin:12px 0;display:none;white-space:pre-wrap}
+.ok{background:#12352d;color:#75e8bc}
+.err{background:#421d2a;color:#ff9aaa}
+.section{display:none}
+.section.active{display:block}
+.badge{color:var(--green)}
+@media(max-width:600px){main{padding:10px}header{padding:16px}.panel{padding:12px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Jalalian Orchestra</h1>
+<div class="muted">Administration Panel · V3</div>
+</header>
+
+<main>
+
+<div class="panel" id="connection">
+<h3>پنل مدیریت ارکستر</h3>
+<p id="connectionText" class="muted">در حال اتصال امن به سرور...</p>
+</div>
+
+<div id="message"></div>
+
+<div id="workspace" style="display:none">
+
+<div class="panel">
+<div class="actions">
+<button class="primary" onclick="loadData()">به‌روزرسانی اطلاعات</button>
+<button onclick="disconnect()">قطع اتصال</button>
+</div>
+<p class="muted" id="status">آماده</p>
+</div>
+
+<nav>
+<button onclick="showSection('musicians')">نوازندگان</button>
+<button onclick="showSection('pieces')">قطعات</button>
+<button onclick="showSection('rehearsals')">تمرین‌ها</button>
+<button onclick="showSection('performances')">اجراها</button>
+<button onclick="showSection('attendance')">حضور و غیاب</button>
+<button onclick="showSection('fines')">جریمه‌ها</button>
+</nav>
+
+<div id="sections">
+
+<div class="section active" id="sec-musicians">
+<div class="panel">
+<h3>نوازندگان</h3>
+<div class="grid">
+<label>نام<input id="m_name"></label>
+<label>ساز<input id="m_instrument"></label>
+<label>بخش<input id="m_section"></label>
+<label>وضعیت<select id="m_active"><option value="true">فعال</option><option value="false">غیرفعال</option></select></label>
+</div>
+<div class="actions">
+<button class="primary" onclick="saveRecord('musicians')">ثبت نوازنده</button>
+<button onclick="clearForm('musicians')">فرم جدید</button>
+</div>
+<div class="tablewrap"><table id="table-musicians"></table></div>
+</div>
+</div>
+
+<div class="section" id="sec-pieces">
+<div class="panel">
+<h3>قطعات موسیقی</h3>
+<div class="grid">
+<label>نام قطعه<input id="p_title"></label>
+<label>آهنگساز<input id="p_composer"></label>
+<label>وضعیت<select id="p_status"><option value="active">در حال تمرین</option><option value="completed">تکمیل‌شده</option><option value="planned">در برنامه</option></select></label>
+<label>ترتیب<input id="p_sort_order" type="number"></label>
+</div>
+<label>توضیحات<textarea id="p_notes"></textarea></label>
+<div class="actions">
+<button class="primary" onclick="saveRecord('pieces')">ثبت قطعه</button>
+<button onclick="clearForm('pieces')">فرم جدید</button>
+</div>
+<div class="tablewrap"><table id="table-pieces"></table></div>
+</div>
+</div>
+
+<div class="section" id="sec-rehearsals">
+<div class="panel">
+<h3>تمرین‌ها</h3>
+<div class="grid">
+<label>عنوان<input id="r_title"></label>
+<label>تاریخ<input id="r_session_date" type="date"></label>
+<label>ساعت<input id="r_start_time" type="time"></label>
+<label>محل<input id="r_location"></label>
+</div>
+<label>توضیحات<textarea id="r_notes"></textarea></label>
+<div class="actions">
+<button class="primary" onclick="saveRecord('rehearsals')">ثبت تمرین</button>
+<button onclick="clearForm('rehearsals')">فرم جدید</button>
+</div>
+<div class="tablewrap"><table id="table-rehearsals"></table></div>
+</div>
+</div>
+
+<div class="section" id="sec-performances">
+<div class="panel">
+<h3>اجراها</h3>
+<div class="grid">
+<label>عنوان اجرا<input id="e_title"></label>
+<label>تاریخ اجرا<input id="e_performance_date" type="date"></label>
+<label>محل اجرا<input id="e_location"></label>
+</div>
+<label>توضیحات<textarea id="e_notes"></textarea></label>
+<div class="actions">
+<button class="primary" onclick="saveRecord('performances')">ثبت اجرا</button>
+<button onclick="clearForm('performances')">فرم جدید</button>
+</div>
+<div class="tablewrap"><table id="table-performances"></table></div>
+</div>
+</div>
+
+<div class="section" id="sec-attendance">
+<div class="panel">
+<h3>حضور و غیاب</h3>
+<div class="grid">
+<label>جلسه تمرین<select id="a_rehearsal_id"></select></label>
+<label>نوازنده<select id="a_musician_id"></select></label>
+<label>وضعیت<select id="a_status">
+<option value="present">حاضر</option>
+<option value="absent">غایب</option>
+<option value="late">با تأخیر</option>
+<option value="excused">موجه</option>
+</select></label>
+</div>
+<label>توضیحات<textarea id="a_notes"></textarea></label>
+<div class="actions">
+<button class="primary" onclick="saveRecord('attendance')">ثبت حضور و غیاب</button>
+<button onclick="clearForm('attendance')">فرم جدید</button>
+</div>
+<div class="tablewrap"><table id="table-attendance"></table></div>
+</div>
+</div>
+
+<div class="section" id="sec-fines">
+<div class="panel">
+<h3>جریمه‌ها</h3>
+<div class="grid">
+<label>نوازنده<select id="f_musician_id"></select></label>
+<label>مبلغ<input id="f_amount" type="number" min="0"></label>
+<label>تاریخ<input id="f_fine_date" type="date"></label>
+<label>وضعیت پرداخت<select id="f_is_paid"><option value="false">پرداخت نشده</option><option value="true">پرداخت شده</option></select></label>
+</div>
+<label>علت<textarea id="f_reason"></textarea></label>
+<div class="actions">
+<button class="primary" onclick="saveRecord('fines')">ثبت جریمه</button>
+<button onclick="clearForm('fines')">فرم جدید</button>
+</div>
+<div class="tablewrap"><table id="table-fines"></table></div>
+</div>
+</div>
+
+</div>
+</div>
+</main>
+
+<script>
+const API="https://wmmxgdfigfkprigihray.supabase.co/functions/v1/rapid-service";
+const APIKEY="sb_publishable_PJiDyVhLCjpxg4sF0x7dDg_O7A7IAiF";
+
+const fields={
+musicians:[
+["name","نام"],["instrument","ساز"],["section","بخش"],["active","وضعیت"]
+],
+pieces:[
+["title","قطعه"],["composer","آهنگساز"],["status","وضعیت"],["sort_order","ترتیب"],["notes","توضیحات"]
+],
+rehearsals:[
+["title","عنوان"],["session_date","تاریخ"],["start_time","ساعت"],["location","محل"],["notes","توضیحات"]
+],
+performances:[
+["title","عنوان"],["performance_date","تاریخ"],["location","محل"],["notes","توضیحات"]
+],
+attendance:[
+["rehearsal_id","شناسه تمرین"],["musician_id","شناسه نوازنده"],["status","وضعیت"],["notes","توضیحات"]
+],
+fines:[
+["musician_id","شناسه نوازنده"],["amount","مبلغ"],["reason","علت"],["fine_date","تاریخ"],["is_paid","پرداخت"]
+]
+};
+
+const prefixes={
+musicians:"m",pieces:"p",rehearsals:"r",
+performances:"e",attendance:"a",fines:"f"
+};
+
+let token="";
+let records={};
+let editing={};
+let connected=false;
+
+function message(text,type="ok"){
+const el=document.getElementById("message");
+el.textContent=text;
+el.className=type;
+el.style.display="block";
+}
+
+function setStatus(text){
+document.getElementById("status").textContent=text;
+}
+
+async function request(action,table,data={},filters=null){
+const response=await fetch(API,{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":APIKEY,
+"Authorization":"Bearer "+APIKEY,
+"x-admin-token":token
+},
+body:JSON.stringify({action,table,data,filters})
+});
+let result;
+try{result=await response.json();}
+catch{throw new Error("پاسخ سرور قابل خواندن نیست.");}
+if(!response.ok||!result.success){
+throw new Error(result.error||"خطای ارتباط با سرور");
+}
+return result.data;
+}
+
+async function connect(){
+token=decodeURIComponent(location.hash.slice(1));
+if(!token){
+document.getElementById("connectionText").textContent=
+"لینک اختصاصی استاد معتبر نیست. از لینک کامل مدیریت استفاده کن.";
+return;
+}
+try{
+document.getElementById("connectionText").textContent="در حال بررسی دسترسی...";
+await request("select","musicians");
+connected=true;
+document.getElementById("connection").style.display="none";
+document.getElementById("workspace").style.display="block";
+history.replaceState(null,"",location.pathname);
+message("اتصال به پنل مدیریت موفق بود.");
+await loadData();
+}catch(error){
+token="";
+document.getElementById("connectionText").textContent="اتصال برقرار نشد.";
+message("خطای اتصال: "+error.message,"err");
+}
+}
+
+function disconnect(){
+token="";
+connected=false;
+records={};
+document.getElementById("workspace").style.display="none";
+document.getElementById("connection").style.display="block";
+document.getElementById("connectionText").textContent="اتصال قطع شد. برای ورود دوباره از لینک اختصاصی استفاده کن.";
+message("اتصال قطع شد.");
+}
+
+function showSection(name){
+document.querySelectorAll(".section").forEach(el=>el.classList.remove("active"));
+document.getElementById("sec-"+name).classList.add("active");
+}
+
+async function loadData(){
+if(!connected)return;
+try{
+setStatus("در حال دریافت اطلاعات...");
+for(const table of Object.keys(fields)){
+records[table]=await request("select",table);
+renderTable(table);
+}
+updateSelects();
+setStatus("اطلاعات با موفقیت به‌روزرسانی شد.");
+}catch(error){
+message("خطا در دریافت اطلاعات: "+error.message,"err");
+setStatus("خطا در دریافت اطلاعات");
+}
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,char=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+}[char]));
+}
+
+function displayValue(value){
+if(value===true)return "بله";
+if(value===false)return "خیر";
+return value===null||value===undefined||value===""?"—":escapeHTML(value);
+}
+
+function renderTable(table){
+const el=document.getElementById("table-"+table);
+const cols=fields[table];
+const rows=records[table]||[];
+let html="<thead><tr><th>عملیات</th>";
+cols.forEach(c=>html+="<th>"+c[1]+"</th>");
+html+="</tr></thead><tbody>";
+rows.forEach((row,index)=>{
+html+="<tr><td>";
+html+='<button onclick="editRecord(\''+table+'\','+index+')">ویرایش</button> ';
+html+='<button class="danger" onclick="deleteRecord(\''+table+'\','+index+')">حذف</button>';
+html+="</td>";
+cols.forEach(c=>{
+let value=row[c[0]];
+if(table==="attendance"&&c[0]==="rehearsal_id"){
+value=(records.rehearsals||[]).find(x=>x.id===value)?.title||value;
+}
+if((table==="attendance"||table==="fines")&&c[0]==="musician_id"){
+value=(records.musicians||[]).find(x=>x.id===value)?.name||value;
+}
+html+="<td>"+displayValue(value)+"</td>";
+});
+html+="</tr>";
+});
+if(!rows.length)html+='<tr><td colspan="'+(cols.length+1)+'">اطلاعاتی ثبت نشده است.</td></tr>';
+html+="</tbody>";
+el.innerHTML=html;
+}
+
+function fillSelect(id,items,label){
+const el=document.getElementById(id);
+el.innerHTML="";
+items.forEach(item=>{
+const option=document.createElement("option");
+option.value=item.id;
+option.textContent=item[label]||item.id;
+el.appendChild(option);
+});
+}
+
+function updateSelects(){
+fillSelect("a_musician_id",records.musicians||[],"name");
+fillSelect("f_musician_id",records.musicians||[],"name");
+fillSelect("a_rehearsal_id",records.rehearsals||[],"title");
+}
+
+function formValue(table,key){
+const el=document.getElementById(prefixes[table]+"_"+key);
+if(!el)return null;
+if(el.tagName==="SELECT"&&(el.value==="true"||el.value==="false"))return el.value==="true";
+if(el.type==="number")return el.value===""?null:Number(el.value);
+return el.value===""?null:el.value;
+}
+
+function clearForm(table){
+editing[table]=null;
+fields[table].forEach(([key])=>{
+const el=document.getElementById(prefixes[table]+"_"+key);
+if(el){
+if(el.tagName==="SELECT")el.selectedIndex=0;
+else el.value="";
+}
+});
+}
+
+function editRecord(table,index){
+const row=records[table][index];
+editing[table]=row;
+fields[table].forEach(([key])=>{
+const el=document.getElementById(prefixes[table]+"_"+key);
+if(el&&row[key]!==undefined&&row[key]!==null)el.value=String(row[key]);
+});
+const section=table;
+showSection(section);
+message("اطلاعات در فرم قرار گرفت. پس از اصلاح، ثبت را بزن.");
+window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function saveRecord(table){
+try{
+const data={};
+fields[table].forEach(([key])=>{
+const value=formValue(table,key);
+if(value!==null)data[key]=value;
+});
+
+if(table==="musicians"&&!data.name)throw new Error("نام نوازنده الزامی است.");
+if(table==="pieces"&&!data.title)throw new Error("نام قطعه الزامی است.");
+if(table==="rehearsals"&&(!data.title||!data.session_date))throw new Error("عنوان و تاریخ تمرین الزامی است.");
+if(table==="performances"&&!data.title)throw new Error("عنوان اجرا الزامی است.");
+if(table==="attendance"&&(!data.rehearsal_id||!data.musician_id))throw new Error("جلسه و نوازنده را انتخاب کن.");
+if(table==="fines"&&(!data.musician_id||data.amount===undefined))throw new Error("نوازنده و مبلغ الزامی است.");
+
+const old=editing[table];
+if(old){
+if(table==="attendance"){
+await request("upsert",table,data);
+}else{
+delete data.id;
+await request("update",table,data,{id:old.id});
+}
+message("اطلاعات ویرایش شد.");
+}else{
+await request(table==="attendance"?"upsert":"insert",table,data);
+message("اطلاعات ثبت شد.");
+}
+clearForm(table);
+await loadData();
+}catch(error){
+message("خطا: "+error.message,"err");
+}
+}
+
+async function deleteRecord(table,index){
+const row=records[table][index];
+if(!confirm("از حذف این رکورد مطمئنی؟"))return;
+try{
+const filters=table==="attendance"
+?{rehearsal_id:row.rehearsal_id,musician_id:row.musician_id}
+:{id:row.id};
+await request("delete",table,{},filters);
+message("رکورد حذف شد.");
+await loadData();
+}catch(error){
+message("خطا در حذف: "+error.message,"err");
+}
+}
+
+window.addEventListener("DOMContentLoaded",connect);
+</script>
+</body>
+</html>
