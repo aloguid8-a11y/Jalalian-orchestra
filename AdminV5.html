@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Jalalian Orchestra | Admin</title>
+<style>
+:root{
+--bg:#0b1020;--panel:#131c30;--panel2:#19243b;
+--line:#293754;--text:#edf3ff;--muted:#91a1bd;
+--accent:#8caeff;--danger:#ff7777;--good:#65d6a0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:19px;font-weight:bold}
+.brand small{display:block;color:var(--muted);font-size:11px;margin-top:7px}
+#status{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - 75px)}
+nav{padding:16px;border-left:1px solid var(--line);background:#0e1527}
+nav button{display:flex;align-items:center;gap:11px;width:100%;text-align:right;padding:12px 13px;margin:4px 0;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);transition:.18s ease}
+nav button .nav-icon{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#1a2942;color:#a9c1ff;font-size:13px;flex:0 0 25px}
+nav button.active{background:linear-gradient(100deg,#1d3152,#17253d);border-color:#30476c;color:#fff;box-shadow:inset -3px 0 0 var(--accent)}
+nav button:hover{background:var(--panel2);color:white}
+.date-wrap{position:relative}
+.date-control{display:flex;gap:7px;align-items:center}
+.date-control input{direction:ltr;text-align:center;letter-spacing:.5px}
+.calendar-toggle{flex:0 0 42px;height:42px;border:1px solid var(--line);border-radius:9px;background:#1b2a43;color:#dce7ff}
+.jalali-calendar{display:none;position:absolute;z-index:30;top:calc(100% + 7px);right:0;width:min(310px,calc(100vw - 45px));padding:12px;background:#111c30;border:1px solid #354766;border-radius:13px;box-shadow:0 18px 45px #0009}
+.jalali-calendar.open{display:block}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head button,.cal-day{border:1px solid transparent;border-radius:7px;background:#1c2a42;color:var(--text);padding:7px}
+.cal-head strong{font-size:13px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-week{font-size:10px;color:var(--muted);padding:5px 0}
+.cal-day{min-height:34px;padding:5px 0;font-size:12px}
+.cal-day:hover,.cal-day.selected{background:#38558a;border-color:#789de8}
+.cal-day.today{outline:1px solid #8caeff}
+.cal-empty{min-height:34px}
+.date-hint{font-size:10px;color:var(--muted);margin-top:5px}
+main{padding:24px;min-width:0}
+h1{font-size:23px;margin:0 0 8px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}
+.stat span{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:25px;margin-top:10px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.primary,.secondary,.danger{border:0;border-radius:9px;padding:11px 15px;color:#09111f;font-weight:bold}
+.primary{background:var(--accent)}
+.secondary{background:#263653;color:var(--text)}
+.danger{background:#632d3a;color:white}
+.search{flex:1;min-width:150px}
+input,select,textarea{width:100%;background:#0c1425;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line);font-size:12px}
+th{color:var(--muted);font-weight:normal}
+.table-wrap{overflow:auto}
+.actions{display:flex;gap:6px}
+.actions button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:7px 9px;border-radius:7px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 7px}
+.field.full{grid-column:1/-1}
+.form-actions{display:flex;gap:9px;margin-top:16px}
+#editor{display:none;margin-bottom:18px}
+#message{margin:12px 0;padding:12px;border-radius:9px;font-size:13px;display:none}
+#message.error{display:block;background:#482531;color:#ffd9df}
+#message.ok{display:block;background:#183c34;color:#c5ffe5}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.hidden{display:none!important}
+@media(max-width:760px){
+.layout{display:block}
+nav{display:flex;overflow:auto;gap:5px;border-left:0;border-bottom:1px solid var(--line);padding:8px}
+nav button{white-space:nowrap;width:auto;flex:0 0 auto;margin:0;padding:8px 10px;font-size:12px}nav button .nav-icon{width:22px;height:22px;flex-basis:22px}
+main{padding:16px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.form-grid{grid-template-columns:1fr}
+.field.full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">JALALIAN ORCHESTRA
+    <small>ADMINISTRATION PANEL · پنل مدیریت ارکستر</small>
+  </div>
+  <div id="status">در حال اتصال...</div>
+</header>
+
+<div class="layout">
+<nav id="nav">
+  <button class="active" data-page="dashboard"><span class="nav-icon">⌂</span>نمای کلی</button>
+  <button data-page="musicians"><span class="nav-icon">♬</span>نوازندگان</button>
+  <button data-page="pieces"><span class="nav-icon">♫</span>رپرتوار</button>
+  <button data-page="rehearsals"><span class="nav-icon">◷</span>تمرین‌ها</button>
+  <button data-page="performances"><span class="nav-icon">✦</span>اجراها</button>
+  <button data-page="attendance"><span class="nav-icon">✓</span>حضور و غیاب</button>
+  <button data-page="fines"><span class="nav-icon">₿</span>جریمه‌ها</button>
+  <button data-page="sheets"><span class="nav-icon">▤</span>نت‌های موسیقی</button>
+</nav>
+
+<main>
+  <div id="message"></div>
+
+  <section id="dashboard">
+    <h1>داشبورد ارکستر</h1>
+    <div class="sub">مدیریت اطلاعات ارکستر جلالیان</div>
+    <div class="stats">
+      <div class="stat"><span>نوازندگان</span><strong id="s-musicians">—</strong></div>
+      <div class="stat"><span>قطعات</span><strong id="s-pieces">—</strong></div>
+      <div class="stat"><span>جلسات تمرین</span><strong id="s-rehearsals">—</strong></div>
+      <div class="stat"><span>اجراها</span><strong id="s-performances">—</strong></div>
+    </div>
+    <div class="panel">
+      <h3>وضعیت اتصال</h3>
+      <p id="connectionText" class="sub">در حال بررسی ارتباط با پایگاه داده...</p>
+      <button class="secondary" onclick="refreshAll()">به‌روزرسانی اطلاعات</button>
+    </div>
+  </section>
+
+  <section id="manager" class="hidden">
+    <h1 id="pageTitle"></h1>
+    <div class="sub" id="pageSub"></div>
+
+    <div class="toolbar">
+      <button class="primary" id="addBtn">+ افزودن مورد جدید</button>
+      <input class="search" id="search" placeholder="جست‌وجو...">
+      <button class="secondary" onclick="refreshCurrent()">به‌روزرسانی</button>
+    </div>
+
+    <div class="panel" id="editor">
+      <h3 id="editorTitle">افزودن اطلاعات</h3>
+      <form id="recordForm">
+        <div class="form-grid" id="fields"></div>
+        <div class="form-actions">
+          <button class="primary" type="submit">ذخیره اطلاعات</button>
+          <button class="secondary" type="button" id="cancelBtn">انصراف</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sheets" class="hidden">
+    <h1>نت‌های موسیقی</h1>
+    <div class="sub">نمایش فایل‌های موجود در مخزن عمومی نت‌ها</div>
+    <div class="panel">
+      <p>آپلود فایل در این نسخه هنوز فعال نیست؛ برای آپلود امن باید قابلیت ذخیره‌سازی به Edge Function اضافه شود.</p>
+      <button class="secondary" onclick="loadSheets()">بارگذاری فهرست فایل‌ها</button>
+      <div id="sheetList" style="margin-top:15px"></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://wmmxgdfigfkprigihray.supabase.co";
+const SUPABASE_KEY = "sb_publishable_PJiDyVhLCjpxg4sF0x7dDg_O7A7IAiF";
+const API_URL = SUPABASE_URL + "/functions/v1/rapid-service";
+
+let token = decodeURIComponent(location.hash.slice(1));
+let currentPage = "dashboard";
+let records = {};
+let editing = null;
+
+const configs = {
+  musicians: {
+    title:"نوازندگان",
+    fields:[
+      ["name","نام نوازنده","text",true],
+      ["instrument","ساز","text",true],
+      ["section","گروه / پارت","text",false],
+      ["active","وضعیت فعالیت","boolean",false]
+    ],
+    columns:["name","instrument","section","active"]
+  },
+  pieces: {
+    title:"رپرتوار",
+    fields:[
+      ["title","نام قطعه","text",true],
+      ["composer","آهنگساز","text",false],
+      ["status","وضعیت","text",false],
+      ["notes","توضیحات","textarea",false],
+      ["sort_order","ترتیب نمایش","number",false]
+    ],
+    columns:["title","composer","status","notes","sort_order"]
+  },
+  rehearsals: {
+    title:"تمرین‌ها",
+    fields:[
+      ["title","عنوان جلسه","text",true],
+      ["session_date","تاریخ","date",true],
+      ["start_time","ساعت شروع","time",false],
+      ["location","مکان","text",false],
+      ["notes","توضیحات","textarea",false]
+    ],
+    columns:["title","session_date","start_time","location","notes"]
+  },
+  performances: {
+    title:"اجراها",
+    fields:[
+      ["title","عنوان اجرا","text",true],
+      ["performance_date","تاریخ اجرا","date",true],
+      ["location","مکان","text",false],
+      ["notes","توضیحات","textarea",false]
+    ],
+    columns:["title","performance_date","location","notes"]
+  },
+  attendance: {
+    title:"حضور و غیاب",
+    fields:[
+      ["rehearsal_id","جلسه تمرین","rehearsal",true],
+      ["musician_id","نوازنده","musician",true],
+      ["status","وضعیت حضور","attendanceStatus",true],
+      ["notes","توضیحات","textarea",false]
+    ],
+    columns:["rehearsal_id","musician_id","status","notes"]
+  },
+  fines: {
+    title:"جریمه‌ها",
+    fields:[
+      ["musician_id","نوازنده","musician",true],
+      ["amount","مبلغ","number",true],
+      ["reason","علت","text",true],
+      ["fine_date","تاریخ","date",true],
+      ["is_paid","وضعیت پرداخت","boolean",false]
+    ],
+    columns:["musician_id","amount","reason","fine_date","is_paid"]
+  }
+};
+
+function showMessage(text,type="ok"){
+  const el=document.getElementById("message");
+  el.textContent=text;
+  el.className=type;
+  el.style.display="block";
+  setTimeout(()=>{el.style.display="none"},5000);
+}
+
+function setStatus(text){document.getElementById("status").textContent=text;}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function request(action,table,data=null,filters=null){
+  const body={action,table};
+  if(data!==null) body.data=data;
+
+  // Never send an empty filters object.
+  if(filters && Object.keys(filters).length>0) body.filters=filters;
+
+  const response=await fetch(API_URL,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":SUPABASE_KEY,
+      "Authorization":"Bearer "+SUPABASE_KEY,
+      "x-admin-token":token
+    },
+    body:JSON.stringify(body)
+  });
+
+  let result;
+  try{result=await response.json();}
+  catch{throw new Error("پاسخ سرور قابل خواندن نیست.");}
+
+  if(!response.ok || result.success===false){
+    throw new Error(result.error || "خطای ارتباط با سرور");
+  }
+  return result.data;
+}
+
+async function loadTable(table){
+  records[table]=await request("select",table);
+  if(!Array.isArray(records[table])) records[table]=[];
+}
+
+async function refreshAll(){
+  try{
+    setStatus("در حال دریافت اطلاعات...");
+    await Promise.all(Object.keys(configs).map(loadTable));
+    updateStats();
+    setStatus("اتصال برقرار است");
+    document.getElementById("connectionText").textContent=
+      "اتصال به پایگاه داده برقرار است و اطلاعات دریافت شدند.";
+    if(currentPage!=="dashboard") renderTable();
+  }catch(error){
+    setStatus("خطا در اتصال");
+    document.getElementById("connectionText").textContent=error.message;
+    showMessage(error.message,"error");
+  }
+}
+
+function updateStats(){
+  document.getElementById("s-musicians").textContent=(records.musicians||[]).length;
+  document.getElementById("s-pieces").textContent=(records.pieces||[]).length;
+  document.getElementById("s-rehearsals").textContent=(records.rehearsals||[]).length;
+  document.getElementById("s-performances").textContent=(records.performances||[]).length;
+}
+
+function openPage(page){
+  currentPage=page;
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+  document.getElementById("dashboard").classList.toggle("hidden",page!=="dashboard");
+  document.getElementById("manager").classList.toggle("hidden",!configs[page]);
+  document.getElementById("sheets").classList.toggle("hidden",page!=="sheets");
+
+  if(configs[page]){
+    document.getElementById("pageTitle").textContent=configs[page].title;
+    document.getElementById("pageSub").textContent="افزودن، ویرایش و مدیریت اطلاعات";
+    document.getElementById("search").value="";
+    renderTable();
+  }
+  if(page==="sheets") loadSheets();
+}
+
+document.querySelectorAll("nav button").forEach(button=>{
+  button.addEventListener("click",()=>openPage(button.dataset.page));
+});
+  function displayValue(table,key,value){
+  if(key==="active" || key==="is_paid"){
+    return value ? "بله" : "خیر";
+  }
+  if(key==="musician_id"){
+    const m=(records.musicians||[]).find(x=>String(x.id)===String(value));
+    return m ? m.name : value;
+  }
+  if(key==="rehearsal_id"){
+    const r=(records.rehearsals||[]).find(x=>String(x.id)===String(value));
+    return r ? r.title : value;
+  }
+  if(["session_date","performance_date","fine_date"].includes(key)){
+    return value ? gregorianToJalali(String(value).slice(0,10)) : "—";
+  }
+  return value ?? "—";
+}
+
+function renderTable(){
+  const cfg=configs[currentPage];
+  if(!cfg)return;
+
+  document.getElementById("tableHead").innerHTML=
+    "<tr>"+cfg.columns.map(k=>"<th>"+escapeHTML(fieldLabel(k))+"</th>").join("")+
+    "<th>عملیات</th></tr>";
+
+  const search=document.getElementById("search").value.trim().toLowerCase();
+  const rows=records[currentPage]||[];
+  const filtered=rows.filter(row=>
+    cfg.columns.some(k=>String(displayValue(currentPage,k,row[k])).toLowerCase().includes(search))
+  );
+
+  document.getElementById("tableBody").innerHTML=filtered.length
+    ? filtered.map(row=>{
+      const cells=cfg.columns.map(k=>
+        "<td>"+escapeHTML(displayValue(currentPage,k,row[k]))+"</td>"
+      ).join("");
+      return "<tr>"+cells+"<td><div class='actions'>"+
+        "<button data-edit='"+escapeHTML(rowKey(currentPage,row))+"'>ویرایش</button>"+
+        "<button data-delete='"+escapeHTML(rowKey(currentPage,row))+"'>حذف</button>"+
+        "</div></td></tr>";
+    }).join("")
+    : "<tr><td colspan='"+(cfg.columns.length+1)+"' class='empty'>اطلاعاتی ثبت نشده است.</td></tr>";
+
+  document.querySelectorAll("[data-edit]").forEach(btn=>{
+    btn.addEventListener("click",()=>editRow(btn.dataset.edit));
+  });
+  document.querySelectorAll("[data-delete]").forEach(btn=>{
+    btn.addEventListener("click",()=>deleteRow(btn.dataset.delete));
+  });
+}
+
+function rowKey(table,row){
+  return table==="attendance"
+    ? String(row.rehearsal_id)+"|"+String(row.musician_id)
+    : String(row.id);
+}
+
+function fieldLabel(key){
+  const labels={
+    name:"نام",instrument:"ساز",section:"گروه",active:"فعال",
+    title:"عنوان",composer:"آهنگساز",status:"وضعیت",notes:"توضیحات",
+    sort_order:"ترتیب",session_date:"تاریخ تمرین",start_time:"ساعت",
+    location:"مکان",performance_date:"تاریخ اجرا",
+    rehearsal_id:"جلسه",musician_id:"نوازنده",
+    amount:"مبلغ",reason:"علت",fine_date:"تاریخ جریمه",
+    is_paid:"پرداخت شده"
+  };
+  return labels[key]||key;
+}
+
+function makeField(field,value){
+  const [name,label,type,required]=field;
+  let input="";
+
+  if(type==="textarea"){
+    input="<textarea name='"+name+"' rows='3'>"+escapeHTML(value||"")+"</textarea>";
+  }else if(type==="boolean"){
+    input="<select name='"+name+"'><option value='true'>بله</option><option value='false'>خیر</option></select>";
+  }else if(type==="musician" || type==="rehearsal"){
+    const list=type==="musician"?(records.musicians||[]):(records.rehearsals||[]);
+    input="<select name='"+name+"' required><option value=''>انتخاب کنید</option>"+
+      list.map(item=>{
+        const text=type==="musician"?item.name:item.title;
+        return "<option value='"+escapeHTML(item.id)+"'>"+escapeHTML(text)+"</option>";
+      }).join("")+"</select>";
+  }else if(type==="attendanceStatus"){
+    input="<select name='"+name+"'>"+
+      ["present|حاضر","absent|غایب","late|با تأخیر","excused|موجه"].map(v=>{
+        const parts=v.split("|");
+        return "<option value='"+parts[0]+"'>"+parts[1]+"</option>";
+      }).join("")+"</select>";
+  }else if(type==="date"){
+    const jalali=value?gregorianToJalali(String(value).slice(0,10)):"";
+    input="<div class='date-wrap'><div class='date-control'>"+
+      "<input name='"+name+"' class='jalali-input' type='text' inputmode='numeric' autocomplete='off' placeholder='۱۴۰۵/۱۰/۰۸' value='"+escapeHTML(jalali)+"' "+(required?"required":"")+">"+
+      "<button type='button' class='calendar-toggle' aria-label='باز کردن تقویم' data-calendar='"+name+"'>▦</button>"+
+      "</div><div class='date-hint'>تاریخ شمسی · سال/ماه/روز</div>"+
+      "<div class='jalali-calendar' data-calendar-panel='"+name+"'></div></div>";
+  }else{
+    input="<input name='"+name+"' type='"+type+"' "+(required?"required":"")+
+      " value='"+escapeHTML(value??"")+"'>";
+  }
+
+  return "<div class='field "+(type==="textarea"?"full":"")+"'><label>"+
+    escapeHTML(label)+(required?" *":"")+"</label>"+input+"</div>";
+}
+
+function showEditor(row=null){
+  editing=row;
+  const cfg=configs[currentPage];
+  document.getElementById("editorTitle").textContent=
+    row?"ویرایش اطلاعات":"افزودن اطلاعات جدید";
+
+  document.getElementById("fields").innerHTML=cfg.fields.map(field=>
+    makeField(field,row?row[field[0]]:null)
+  ).join("");
+
+  if(row){
+    cfg.fields.forEach(field=>{
+      const el=document.querySelector("[name='"+field[0]+"']");
+      if(el && field[2]==="boolean") el.value=String(!!row[field[0]]);
+      if(el && field[2]==="attendanceStatus") el.value=row[field[0]]||"present";
+    });
+  }
+
+  document.getElementById("editor").style.display="block";
+  document.getElementById("editor").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function findRow(key){
+  return (records[currentPage]||[]).find(row=>rowKey(currentPage,row)===key);
+}
+function editRow(key){
+  const row=findRow(key);
+  if(row) showEditor(row);
+}
+
+function formData(){
+  const cfg=configs[currentPage];
+  const data={};
+  for(const field of cfg.fields){
+    const [name,label,type]=field;
+    const el=document.querySelector("[name='"+name+"']");
+    if(!el)continue;
+    let value=el.value;
+    if(type==="boolean") value=value==="true";
+    if(type==="number") value=value===""?null:Number(value);
+    if(type==="date" && value){
+      const iso=jalaliToGregorian(value);
+      if(!iso) throw new Error("تاریخ شمسی معتبر نیست. نمونه: ۱۴۰۵/۱۰/۰۸");
+      value=iso;
+    }
+    if(value==="") value=null;
+    data[name]=value;
+  }
+  if(currentPage==="attendance") data.marked_at=new Date().toISOString();
+  if(currentPage==="fines" && data.is_paid===false) data.paid_at=null;
+  return data;
+}
+
+document.getElementById("recordForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  try{
+    const data=formData();
+
+    if(currentPage==="attendance"){
+      await request("upsert","attendance",data);
+    }else if(editing){
+      await request("update",currentPage,data,{id:editing.id});
+    }else{
+      await request("insert",currentPage,data);
+    }
+
+    document.getElementById("editor").style.display="none";
+    editing=null;
+    await loadTable(currentPage);
+    updateStats();
+    renderTable();
+    showMessage("اطلاعات با موفقیت ذخیره شد.");
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+});
+
+async function deleteRow(key){
+  const row=findRow(key);
+  if(!row || !confirm("از حذف این مورد مطمئن هستید؟"))return;
+
+  try{
+    const filters=currentPage==="attendance"
+      ? {rehearsal_id:row.rehearsal_id,musician_id:row.musician_id}
+      : {id:row.id};
+
+    await request("delete",currentPage,null,filters);
+    await loadTable(currentPage);
+    updateStats();
+    renderTable();
+    showMessage("مورد انتخاب‌شده حذف شد.");
+  }catch(error){
+    showMessage(error.message,"error");
+  }
+}
+
+document.getElementById("addBtn").addEventListener("click",()=>showEditor());
+document.getElementById("cancelBtn").addEventListener("click",()=>{
+  document.getElementById("editor").style.display="none";
+  editing=null;
+});
+document.getElementById("search").addEventListener("input",renderTable);
+
+async function refreshCurrent(){
+  try{
+    await loadTable(currentPage);
+    renderTable();
+    updateStats();
+    showMessage("اطلاعات به‌روزرسانی شد.");
+  }catch(error){showMessage(error.message,"error");}
+}
+
+async function loadSheets(){
+  const target=document.getElementById("sheetList");
+  target.textContent="در حال دریافت فهرست فایل‌ها...";
+  try{
+    const response=await fetch(
+      SUPABASE_URL+"/storage/v1/object/list/sheet-music",
+      {method:"POST",headers:{
+        "apikey":SUPABASE_KEY,
+        "Authorization":"Bearer "+SUPABASE_KEY,
+        "Content-Type":"application/json"
+      },body:JSON.stringify({prefix:"",limit:100,offset:0})}
+    );
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.message||"خطا در دریافت فایل‌ها");
+    if(!Array.isArray(result)||!result.length){
+      target.textContent="هنوز فایلی در مخزن ثبت نشده است.";
+      return;
+    }
+    target.innerHTML=result.map(file=>{
+      const url=SUPABASE_URL+"/storage/v1/object/public/sheet-music/"+
+        encodeURIComponent(file.name);
+      return "<p><a style='color:#9dbaff' target='_blank' rel='noopener' href='"+
+        url+"'>"+escapeHTML(file.name)+"</a></p>";
+    }).join("");
+  }catch(error){
+    target.textContent=error.message;
+  }
+}
+  // Jalali date conversion uses the browser's built-in Persian calendar.
+// Database values remain Gregorian ISO dates; the admin interface is Jalali.
+const persianCalendar = new Intl.DateTimeFormat("en-US-u-ca-persian-nu-latn", {
+  year:"numeric", month:"numeric", day:"numeric", timeZone:"UTC"
+});
+const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+function latinDigits(value){
+  return String(value).replace(/[۰-۹]/g,d=>String(persianDigits.indexOf(d)))
+    .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+}
+function partsJalaliFromUTC(date){
+  const parts=persianCalendar.formatToParts(date);
+  const get=t=>Number(parts.find(p=>p.type===t)?.value);
+  return {year:get("year"),month:get("month"),day:get("day")};
+}
+function gregorianToJalali(iso){
+  const m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!m)return "";
+  const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+  const j=partsJalaliFromUTC(d);
+  return `${j.year}/${String(j.month).padStart(2,"0")}/${String(j.day).padStart(2,"0")}`;
+}
+function jalaliToGregorian(input){
+  const normalized=latinDigits(input).trim().replace(/[.-]/g,"/");
+  const m=normalized.match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/);
+  if(!m)return null;
+  const jy=+m[1], jm=+m[2], jd=+m[3];
+  if(jy<1200||jy>1600||jm<1||jm>12||jd<1||jd>31)return null;
+  // Search the narrow Gregorian interval corresponding to this Persian year.
+  const start=Date.UTC(jy+621,0,1);
+  for(let offset=-120;offset<480;offset++){
+    const date=new Date(start+offset*86400000);
+    const j=partsJalaliFromUTC(date);
+    if(j.year===jy&&j.month===jm&&j.day===jd){
+      return `${date.getUTCFullYear()}-${String(date.getUTCMonth()+1).padStart(2,"0")}-${String(date.getUTCDate()).padStart(2,"0")}`;
+    }
+  }
+  return null;
+}
+function jalaliMonthLength(year,month){
+  const nextYear=month===12?year+1:year;
+  const nextMonth=month===12?1:month+1;
+  const a=jalaliToGregorian(`${year}/${month}/1`);
+  const b=jalaliToGregorian(`${nextYear}/${nextMonth}/1`);
+  if(!a||!b)return 30;
+  return Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/86400000);
+}
+function todayJalali(){
+  const p=partsJalaliFromUTC(new Date());
+  return {year:p.year,month:p.month,day:p.day};
+}
+let calendarState=null;
+function closeCalendars(){
+  document.querySelectorAll(".jalali-calendar.open").forEach(el=>el.classList.remove("open"));
+  calendarState=null;
+}
+function renderCalendar(name,year,month){
+  const panel=document.querySelector(`[data-calendar-panel="${name}"]`);
+  if(!panel)return;
+  const monthNames=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+  const weekNames=["ش","ی","د","س","چ","پ","ج"];
+  const firstISO=jalaliToGregorian(`${year}/${month}/1`);
+  const first=new Date(firstISO+"T00:00:00Z");
+  // Persian week starts Saturday; convert JS Sunday=0 to Saturday-first index.
+  const offset=(first.getUTCDay()+1)%7;
+  const length=jalaliMonthLength(year,month);
+  const input=document.querySelector(`[name="${name}"]`);
+  const current=input?latinDigits(input.value).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/):null;
+  const today=todayJalali();
+  let html=`<div class="cal-head"><button type="button" data-cal-prev="${name}">‹</button><strong>${monthNames[month-1]} ${year}</strong><button type="button" data-cal-next="${name}">›</button></div><div class="cal-grid">`;
+  weekNames.forEach(w=>html+=`<div class="cal-week">${w}</div>`);
+  for(let i=0;i<offset;i++)html+='<span class="cal-empty"></span>';
+  for(let day=1;day<=length;day++){
+    const selected=current&&+current[1]===year&&+current[2]===month&&+current[3]===day;
+    const isToday=today.year===year&&today.month===month&&today.day===day;
+    html+=`<button type="button" class="cal-day${selected?" selected":""}${isToday?" today":""}" data-cal-day="${name}" data-day="${day}">${day}</button>`;
+  }
+  html+="</div>";
+  panel.innerHTML=html;
+  panel.querySelector("[data-cal-prev]").addEventListener("click",()=>{
+    let y=year,m=month-1;if(m<1){m=12;y--;}renderCalendar(name,y,m);
+  });
+  panel.querySelector("[data-cal-next]").addEventListener("click",()=>{
+    let y=year,m=month+1;if(m>12){m=1;y++;}renderCalendar(name,y,m);
+  });
+  panel.querySelectorAll("[data-cal-day]").forEach(btn=>btn.addEventListener("click",()=>{
+    input.value=`${year}/${String(month).padStart(2,"0")}/${String(+btn.dataset.day).padStart(2,"0")}`;
+    panel.classList.remove("open");calendarState=null;
+  }));
+}
+document.addEventListener("click",event=>{
+  const toggle=event.target.closest("[data-calendar]");
+  if(toggle){
+    const name=toggle.dataset.calendar;
+    const input=document.querySelector(`[name="${name}"]`);
+    const match=input.value?latinDigits(input.value).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/):null;
+    const today=todayJalali();
+    const year=match?+match[1]:today.year;
+    const month=match?+match[2]:today.month;
+    const panel=document.querySelector(`[data-calendar-panel="${name}"]`);
+    const wasOpen=panel.classList.contains("open");
+    closeCalendars();
+    if(!wasOpen){panel.classList.add("open");calendarState={name,year,month};renderCalendar(name,year,month);}
+    return;
+  }
+  if(!event.target.closest(".jalali-calendar"))closeCalendars();
+});
+document.addEventListener("input",event=>{
+  if(event.target.matches(".jalali-input")){
+    event.target.value=latinDigits(event.target.value).replace(/[^0-9/]/g,"").slice(0,10);
+  }
+});
+
+document.addEventListener("DOMContentLoaded",async()=>{
+  if(!token){
+    setStatus("لینک اختصاصی معتبر نیست");
+    document.getElementById("connectionText").textContent=
+      "این صفحه باید از طریق لینک اختصاصی استاد باز شود.";
+    showMessage("توکن در لینک وجود ندارد. از لینک کامل مدیریت استفاده کنید.","error");
+    return;
+  }
+  await refreshAll();
+});
+</script>
+</body>
+</html>
