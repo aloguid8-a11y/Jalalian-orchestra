@@ -802,78 +802,160 @@ function closeCalendars(){
   calendarState=null;
 }
 function renderCalendar(name,year,month){
-  const panel=document.querySelector(`[data-calendar-panel="${name}"]`);
-  if(!panel)return;
-  const monthNames=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
-  const weekNames=["ش","ی","د","س","چ","پ","ج"];
-  const firstISO=jalaliToGregorian(`${year}/${month}/1`);
-  const first=new Date(firstISO+"T00:00:00Z");
-  // Persian week starts Saturday; convert JS Sunday=0 to Saturday-first index.
-  const offset=(first.getUTCDay()+1)%7;
-  const length=jalaliMonthLength(year,month);
-  const input=document.querySelector(`[name="${name}"]`);
-  const current=input?latinDigits(input.value).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/):null;
-  const today=todayJalali();
-  let html=`<div class="cal-head"><button type="button" data-cal-prev="${name}">‹</button><strong>${monthNames[month-1]} ${year}</strong><button type="button" data-cal-next="${name}">›</button></div><div class="cal-grid">`;
-  weekNames.forEach(w=>html+=`<div class="cal-week">${w}</div>`);
-  for(let i=0;i<offset;i++)html+='<span class="cal-empty"></span>';
-  for(let day=1;day<=length;day++){
-    const selected=current&&+current[1]===year&&+current[2]===month&&+current[3]===day;
-    const isToday=today.year===year&&today.month===month&&today.day===day;
-    html+=`<button type="button" class="cal-day${selected?" selected":""}${isToday?" today":""}" data-cal-day="${name}" data-day="${day}">${day}</button>`;
-  }
-  html+="</div>";
-  panel.innerHTML=html;
-  const prev=panel.querySelector("[data-cal-prev]");
-  const next=panel.querySelector("[data-cal-next]");
-  prev.disabled=(year<=1300&&month===1);
-  next.disabled=(year>=1407&&month===12);
-  prev.addEventListener("click",()=>{
-    let y=year,m=month-1;if(m<1){m=12;y--;}
-    if(y>=1300)renderCalendar(name,y,m);
-  });
-  next.addEventListener("click",()=>{
-    let y=year,m=month+1;if(m>12){m=1;y++;}
-    if(y<=1407)renderCalendar(name,y,m);
-  });
-  panel.querySelectorAll("[data-cal-day]").forEach(btn=>btn.addEventListener("click",()=>{
-    input.value=`${year}/${String(month).padStart(2,"0")}/${String(+btn.dataset.day).padStart(2,"0")}`;
-    panel.classList.remove("open");calendarState=null;
-  }));
+const panel=document.querySelector([data-calendar-panel="${name}"]);
+if(!panel)return;
+
+const monthNames=["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+const weekNames=["ش","ی","د","س","چ","پ","ج"];
+
+const firstISO=jalaliToGregorian(${year}/${month}/1);
+if(!firstISO)return;
+
+const first=new Date(firstISO+"T00:00:00Z");
+const offset=(first.getUTCDay()+1)%7;
+const length=jalaliMonthLength(year,month);
+
+const input=document.querySelector([name="${name}"]);
+const current=input?latinDigits(input.value).match(/^(\d{3,4})/(\d{1,2})/(\d{1,2})$/):null;
+const today=todayJalali();
+
+let html=`<div class="cal-head">
+<button type="button" data-cal-prev="${name}" ${year<=1300&&month===1?"disabled":""}>‹</button>
+<strong>${monthNames[month-1]} ${year}</strong>
+<button type="button" data-cal-next="${name}" ${year>=1407&&month===12?"disabled":""}>›</button>
+
+weekNames.forEach(w=>html+=<div class="cal-week">${w}</div>);
+
+for(let i=0;i<offset;i++){
+html+='<span class="cal-empty"></span>';
 }
+
+for(let day=1;day<=length;day++){
+const selected=current&&+current[1]===year&&+current[2]===month&&+current[3]===day;
+const isToday=today.year===year&&today.month===month&&today.day===day;
+html+=`<button type="button"
+  class="cal-day${selected?" selected":""}${isToday?" today":""}"
+  data-cal-day="${name}"
+  data-day="￼{day}</button>`;
+}
+
+html+="</div>";
+panel.innerHTML=html;
+}
+
 document.addEventListener("click",event=>{
-  const toggle=event.target.closest("[data-calendar]");
-  if(toggle){
-    const name=toggle.dataset.calendar;
-    const input=document.querySelector(`[name="${name}"]`);
-    const match=input.value?latinDigits(input.value).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/):null;
-    const today=todayJalali();
-    const year=Math.min(1407,Math.max(1300,match?+match[1]:today.year));
-    const month=match?+match[2]:today.month;
-    const panel=document.querySelector(`[data-calendar-panel="${name}"]`);
-    const wasOpen=panel.classList.contains("open");
-    closeCalendars();
-    if(!wasOpen){panel.classList.add("open");calendarState={name,year,month};renderCalendar(name,year,month);}
-    return;
+const target=event.target.closest("button,[data-calendar]");
+
+if(!target){
+if(!event.target.closest(".jalali-calendar"))closeCalendars();
+return;
+}
+
+const prev=target.closest("[data-cal-prev]");
+const next=target.closest("[data-cal-next]");
+const dayButton=target.closest("[data-cal-day]");
+const toggle=target.closest("[data-calendar]");
+
+if(prev||next){
+event.preventDefault();
+event.stopPropagation();
+if(!calendarState)return;
+
+let y=calendarState.year;
+let m=calendarState.month;
+
+if(prev){
+  m--;
+  if(m<1){
+    m=12;
+    y--;
   }
-  if(!event.target.closest(".jalali-calendar"))closeCalendars();
+}
+
+if(next){
+  m++;
+  if(m>12){
+    m=1;
+    y++;
+  }
+}
+
+if(y<1300||y>1407)return;
+
+calendarState={name:calendarState.name,year:y,month:m};
+renderCalendar(calendarState.name,y,m);
+return;
+}
+
+if(dayButton){
+event.preventDefault();
+event.stopPropagation();
+const name=dayButton.dataset.calDay;
+const input=document.querySelector(`[name="${name}"]`);
+
+if(input&&calendarState){
+  input.value=`${calendarState.year}/${String(calendarState.month).padStart(2,"0")}/${String(+dayButton.dataset.day).padStart(2,"0")}`;
+  input.dispatchEvent(new Event("change",{bubbles:true}));
+}
+
+closeCalendars();
+calendarState=null;
+return;
+}
+
+if(toggle){
+event.preventDefault();
+event.stopPropagation();
+const name=toggle.dataset.calendar;
+const input=document.querySelector(`[name="${name}"]`);
+const match=input&&input.value
+  ?latinDigits(input.value).match(/^(\d{3,4})\/(\d{1,2})\/(\d{1,2})$/)
+  :null;
+
+const today=todayJalali();
+
+const year=Math.min(1407,Math.max(1300,match?+match[1]:today.year));
+const month=match?+match[2]:today.month;
+
+const panel=document.querySelector(`[data-calendar-panel="${name}"]`);
+if(!panel)return;
+
+const wasOpen=panel.classList.contains("open");
+
+closeCalendars();
+calendarState=null;
+
+if(!wasOpen){
+  panel.classList.add("open");
+  calendarState={name,year,month};
+  renderCalendar(name,year,month);
+}
+return;
+}
+
+if(!event.target.closest(".jalali-calendar")){
+closeCalendars();
+calendarState=null;
+}
 });
+
 document.addEventListener("input",event=>{
-  if(event.target.matches(".jalali-input")){
-    event.target.value=latinDigits(event.target.value).replace(/[^0-9/]/g,"").slice(0,10);
-  }
+if(event.target.matches(".jalali-input")){
+event.target.value=latinDigits(event.target.value)
+.replace(/[^0-9/]/g,"")
+.slice(0,10);
+}
 });
 
 document.addEventListener("DOMContentLoaded",async()=>{
-  if(!token){
-    setStatus("لینک اختصاصی معتبر نیست");
-    document.getElementById("connectionText").textContent=
-      "این صفحه باید از طریق لینک اختصاصی استاد باز شود.";
-    showMessage("توکن در لینک وجود ندارد. از لینک کامل مدیریت استفاده کنید.","error");
-    return;
-  }
-  await refreshAll();
+if(!token){
+setStatus("لینک اختصاصی معتبر نیست");
+document.getElementById("connectionText").textContent=
+"این صفحه باید از طریق لینک اختصاصی استاد باز شود.";
+showMessage("توکن در لینک وجود ندارد. از لینک کامل مدیریت استفاده کنید.","error");
+return;
+}
+
+await refreshAll();
 });
 </script>
-</body>
-</html>
